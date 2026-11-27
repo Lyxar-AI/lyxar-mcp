@@ -1,65 +1,62 @@
 # OrgGen AI — MCP server
 
-OrgGen is the human-agent interface for your projects. You set priorities and settle decisions; your AI agents work from the same board without waiting on you: they pull the next ready task, can raise a decision with a recommendation instead of stopping to ask, and keep the project diagrams (architecture, data model, process, user journeys, org charts, cap tables) up to date. Standard HTTP MCP server. The free plan includes MCP with an account.
+OrgGen is a project-steering tool for IT teams and a single source of truth for the work. Tasks, decisions and work plans live in one shared project that people and AI agents read and write asynchronously, so nobody has to be online at the same time to keep the work moving.
 
-> **This repository is documentation only.** OrgGen is a hosted service: the MCP server runs at the endpoint below and its source code is not published here. This page describes what the server does, how to connect to it and how to use it.
+> **This repository is documentation only.** OrgGen is a hosted service: the MCP server runs at the endpoint below and its source code is not published here.
 
 - **Registry name:** `ai.orggen/orggen` (official MCP Registry)
 - **Endpoint (Streamable HTTP):** `https://www.orggen.ai/api/mcp`
-- **Website and documentation:** <https://www.orggen.ai/mcp>
+- **Website and setup steps per tool:** <https://www.orggen.ai/mcp>
 - **Privacy policy:** <https://www.orggen.ai/privacy> · **Terms:** <https://www.orggen.ai/terms>
 - **Support:** contact@orggen.ai
 
-## What agents can do with it
+## What an agent can do
 
-An agent connected to OrgGen reads and edits the projects of the account that authorized it:
+With write access to a project, an agent can:
 
-- **Diagrams on a shared canvas:** organization charts, cap tables, data models (entities, fields, relations), architecture, process flows and user journeys.
-- **Tasks and decisions:** create, claim and update tasks; raise a decision with options and a recommendation, and read the answer later.
-- **Documents:** rich documents attached to blocks of a project.
-- **Project knowledge:** the server explains how to use it. It sends instructions when a session starts, and a `get_playbook` tool returns the rules for each kind of diagram.
+- claim a task as a 15-minute lease, renew the lease while it works, and report its progress;
+- post a decision: a question with options, and optionally a recommendation. People answer it in the app;
+- group tasks into work plans with dependencies;
+- create and arrange blocks on the project's canvas (org charts, architecture, data models, processes, customer journeys, cap tables), save named versions and export diagrams. Diagrams are a secondary view of the same data.
 
-The list of tools is served by the server itself (`tools/list`), so it is always current. Tools can create, change and delete content in the projects of the account that authorizes the connection.
+With read access, an agent can list tasks, read the project's activity since its last check (`get_contextual_updates`), and export diagrams; tools that write are refused. Nothing is pushed to the agent: it checks at its own pace.
+
+Signing and sealing a version is done by people in the app; no MCP tool does it.
+
+A project that someone else shares with you starts write-locked for your account, for your own edits (answering a decision included) and for your agents' writes alike, until you lift the lock in the app.
+
+The server describes itself: it sends instructions when a session starts, returns a how-to for each kind of diagram through `get_playbook`, and lists its tools through `tools/list`.
 
 ## Connect
 
-### With OAuth 2.0 (no API key)
+### With OAuth 2.0
 
-The server supports OAuth 2.0 (authorization code with PKCE S256). You sign in to OrgGen, check which application is asking for access, and allow or deny it.
+In Claude, add `https://www.orggen.ai/api/mcp` as a custom connector, sign in to OrgGen when asked, and allow or deny the access requested: read (`schema.read`), or read and write (`schema.write`). The setup page, <https://www.orggen.ai/mcp>, shows for each tool it covers whether it connects with OAuth or with an API key.
 
-- Add `https://www.orggen.ai/api/mcp` as a remote MCP server (in Claude: a custom connector).
+An OAuth connection does not serve every tool: imports, version restore, invite links and several deletions, among others, are left out. `describe_toolset` names them, and an API key can serve them.
+
 - Authorization server metadata: <https://www.orggen.ai/.well-known/oauth-authorization-server/api/mcp/oauth>
 - Protected resource metadata: <https://www.orggen.ai/.well-known/oauth-protected-resource/api/mcp>
-
-OAuth has been verified with **Claude** (custom connector in claude.ai) on 2026-10-22. We have not tested it with other clients, and the server currently authorizes only the clients it has been proven with. Other clients can connect with an API key.
 
 ### With an API key
 
 1. Create a free account at <https://www.orggen.ai>.
-2. Generate an API key in your account settings.
-3. Send it as a bearer token with every request:
+2. Create an API key in Settings › API keys and choose its scopes (read, or read and write). Give each agent its own key.
+3. Send the key as a bearer token:
 
 ```http
-Authorization: Bearer YOUR_API_KEY
+Authorization: Bearer <your API key>
 ```
 
-Many MCP clients accept a URL plus custom headers. The exact configuration file depends on the client; the values are:
+Keep the key out of any file that is shared or committed.
 
-```json
-{
-  "url": "https://www.orggen.ai/api/mcp",
-  "headers": { "Authorization": "Bearer YOUR_API_KEY" }
-}
-```
+### Targeting a project
 
-The free plan includes MCP access with an account, rate-limited to 500 calls a day; paid plans have higher limits.
+A key does not remember a project. A tool call about a project names it with the `expectedProjectId` argument (the project's UUID). A connection can instead name a default project with the optional `X-Project-Id` header; `expectedProjectId` takes precedence over it.
 
-## Use
+## Limits
 
-- **One API key per agent.** A key remembers an active project; two agents sharing a key can overwrite each other's target.
-- **Target the project on every write.** Pass `expectedProjectId` (the project's UUID) on any call that modifies data. Optionally send an `X-Project-Id` header to choose the project for a request.
-- **Read the `checks` field** of a write response: it lists business problems that your call has just introduced (for example, shares above 100% in a cap table). Silence means nothing to report.
-- Start with `get_schema_overview` to see what a project already contains before creating anything.
+The Free plan includes MCP with an account, no payment required, up to 500 MCP requests a day per account. Calls to `get_contextual_updates` and `renew_claim`, when sent on their own, count instead against a separate daily counter per account: 288 a day on the Free plan. Calls to `get_contextual_updates` sent too close together may be refused with a tool error that states the delay to wait. Paid plans raise these limits: <https://www.orggen.ai/pricing>. Past a daily or burst limit, the server answers HTTP 429.
 
 ## About
 
