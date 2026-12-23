@@ -1,14 +1,13 @@
-# OrgGen AI — MCP server
+# Lyxar — MCP server
 
-OrgGen is a project-steering tool for IT teams and a single source of truth for the work. Tasks, decisions and work plans live in one shared project that people and AI agents read and write asynchronously, so nobody has to be online at the same time to keep the work moving.
+Lyxar: how teams and AI agents work together: who does what, under what rules. It is a project-management tool and a single source of truth for the work.
 
-> **This repository is documentation only.** OrgGen is a hosted service: the MCP server runs at the endpoint below and its source code is not published here.
+> **This repository is documentation only.** Lyxar is a hosted service: the MCP server runs at the endpoint below and its source code is not published here.
 
-- **Registry name:** `ai.orggen/orggen` (official MCP Registry)
-- **Endpoint (Streamable HTTP):** `https://www.orggen.ai/api/mcp`
-- **Website and setup steps per tool:** <https://www.orggen.ai/mcp>
-- **Privacy policy:** <https://www.orggen.ai/privacy> · **Terms:** <https://www.orggen.ai/terms>
-- **Support:** contact@orggen.ai
+- **Endpoint (Streamable HTTP):** `https://www.lyxar.ai/api/mcp`
+- **Website and setup steps per tool:** <https://www.lyxar.ai/mcp>
+- **Privacy policy:** <https://www.lyxar.ai/privacy> · **Terms:** <https://www.lyxar.ai/terms>
+- **Support:** contact@lyxar.ai
 
 ## What an agent can do
 
@@ -29,23 +28,23 @@ The server describes itself: it sends instructions when a session starts, return
 
 ## Connect
 
-### With OAuth 2.0
+### With OAuth
 
-In Claude, add `https://www.orggen.ai/api/mcp` as a custom connector, sign in to OrgGen when asked, and allow or deny the access requested: read (`schema.read`), or read and write (`schema.write`). The setup page, <https://www.orggen.ai/mcp>, shows for each tool it covers whether it connects with OAuth or with an API key.
+In Claude, add `https://www.lyxar.ai/api/mcp` as a custom connector, sign in to Lyxar when asked, and allow or deny the access requested: read (`schema.read`), or read and write (`schema.write`). The setup page, <https://www.lyxar.ai/mcp>, shows for each tool it covers whether it connects with OAuth or with an API key.
 
 An OAuth connection does not serve every tool: imports, version restore, invite links and several deletions, among others, are left out. `describe_toolset` names them, and an API key can serve them.
 
-- Authorization server metadata: <https://www.orggen.ai/.well-known/oauth-authorization-server/api/mcp/oauth>
-- Protected resource metadata: <https://www.orggen.ai/.well-known/oauth-protected-resource/api/mcp>
+- Authorization server metadata: <https://www.lyxar.ai/.well-known/oauth-authorization-server/api/mcp/oauth>
+- Protected resource metadata: <https://www.lyxar.ai/.well-known/oauth-protected-resource/api/mcp>
 
 ### With an API key
 
-1. Create a free account at <https://www.orggen.ai>.
+1. Create a free account at <https://www.lyxar.ai>.
 2. Create an API key in Settings › API keys and choose its scopes (read, or read and write). Give each agent its own key.
-3. Send the key as a bearer token:
+3. Store the key in an environment variable, for example `LYXAR_API_KEY`, and have your client send it as a bearer token in the `Authorization` header, read from that variable. In a JSON configuration that expands variables:
 
-```http
-Authorization: Bearer <your API key>
+```json
+"headers": { "Authorization": "Bearer ${LYXAR_API_KEY}" }
 ```
 
 Keep the key out of any file that is shared or committed.
@@ -56,8 +55,8 @@ A key does not remember a project. A tool call about a project names it with the
 
 ## Limits
 
-The Free plan includes MCP with an account, no payment required, up to 500 MCP requests a day per account. Calls to `get_contextual_updates` and `renew_claim`, when sent on their own, count instead against a separate daily counter per account: 288 a day on the Free plan. Calls to `get_contextual_updates` sent too close together may be refused with a tool error that states the delay to wait. Paid plans raise these limits: <https://www.orggen.ai/pricing>. Past a daily or burst limit, the server answers HTTP 429.
+The Free plan includes MCP with an account, no payment required, up to 500 MCP requests a day per account. Calls to `get_contextual_updates` and `renew_claim`, when sent on their own, count instead against a separate daily counter per account: 288 a day on the Free plan. Calls to `get_contextual_updates` sent too close together may be refused with a tool error that states the delay to wait. Paid plans raise these limits: <https://www.lyxar.ai/pricing>. Past a daily or burst limit, the server answers HTTP 429.
 
 ## About
 
-OrgGen AI is a hosted service operated by its publisher; see the terms of service linked above. This repository contains no service source code and carries no license for it.
+Lyxar is a hosted service operated by its publisher; see the terms of service linked above. This repository contains no service source code and carries no license for it.
