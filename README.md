@@ -1,5 +1,7 @@
 # Lyxar — MCP server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-lyxar-ai-lyxar-mcp-37e34d2b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-lyxar-ai-lyxar-mcp-37e34d2b)
+
 Lyxar: how teams and AI agents work together: who does what, under what rules. It is a project-management tool and a single source of truth for the work.
 
 > **This repository is documentation only.** Lyxar is a hosted service: the MCP server runs at the endpoint below and its source code is not published here.
